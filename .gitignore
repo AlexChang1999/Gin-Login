@@ -1,0 +1,16 @@
+# 設定檔可能含密鑰，只提交 config.example.json
+config.json
+.env
+
+# 本機開發用的 workspace（把 gokit 指到本機目錄時才會建）
+go.work
+go.work.sum
+
+*.exe
+*.test
+*.out
+/admin-auth-go
+logs/
+.vscode/
+.idea/
+.DS_Store

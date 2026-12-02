@@ -1,0 +1,24 @@
+# 本機開發用：只起一個 MySQL，服務本身用 go run 執行
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dev-root-pass}
+      MYSQL_USER: adminauth
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-dev-app-pass}
+    ports:
+      # 讓本機 go run 連得到；只綁 127.0.0.1，不對外開放
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 只在資料目錄為空時執行：建 activity 庫並授權。資料表由 go run ./cmd/migrate 建立，範例帳號要手動匯入（見 README）
+      - ./docker/dev-init/00_dev_only.sql:/docker-entrypoint-initdb.d/00_dev_only.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  mysql-data:
